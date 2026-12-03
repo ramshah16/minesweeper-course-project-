@@ -3,6 +3,7 @@
 #include <fstream>
 #include <cstdlib>
 #include <ctime>
+#include <cctype>
 using namespace std;
 
 bool readInt(int* value);
@@ -12,6 +13,7 @@ void deleteGrid(char** grid, int rows);
 void placeHolesRandomly(char** solution, int rows, int cols, int totalHoles);
 void calculateClues(char** solution, int rows, int cols);
 bool loadTestBoard(const char* filename, char*** solution, int* rows, int* cols, int* totalHoles);
+void safeFirstMove(char** solution, int rows, int cols, int hitR, int hitC);
 
 int main() {
     srand(static_cast<unsigned int>(time(0)));
@@ -84,11 +86,99 @@ int main() {
 
     int flags = 0;
     int moves = 0;
+    bool firstMoveDone = false;
+    bool gameOver = false;
 
-    // Display the initial game screen
-    drawScreen(playerBoard, rows, cols, holes, flags, moves);
+    // Day 3: Command Loop
+    while (!gameOver) {
+        drawScreen(playerBoard, rows, cols, holes, flags, moves);
 
-   
+        cout << "Commands: r for uncover, f for flag, q for quit" << endl;
+        cout << "Enter command: ";
+
+        char cmd;
+        if (!(cin >> cmd)) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            cout << "Invalid input! Try again :)" << endl;
+            continue;
+        }
+
+        cmd = static_cast<char>(tolower(cmd));
+
+        if (cmd == 'q') {
+            cout << "Thanks for playing! Goodbye :)" << endl;
+            break;
+        }
+        else if (cmd == 'r' || cmd == 'f') {
+            int rInput, cInput;
+            if (!readInt(&rInput) || !readInt(&cInput)) {
+                cout << "Invalid coordinates! Please enter numbers for row and col :)" << endl;
+                continue;
+            }
+
+            // Convert 1-based user coordinates to 0-based array indices
+            int r = rInput - 1;
+            int c = cInput - 1;
+
+            // Validate coordinates are inside the grid
+            if (r < 0 || r >= rows || c < 0 || c >= cols) {
+                cout << "Out of bounds! Row must be 1 to " << rows << " and Col must be 1 to " << cols << " :)" << endl;
+                continue;
+            }
+
+            if (cmd == 'f') {
+                if (playerBoard[r][c] == '.') {
+                    playerBoard[r][c] = '!';
+                    flags++;
+                    moves++;
+                }
+                else if (playerBoard[r][c] == '!') {
+                    playerBoard[r][c] = '.';
+                    flags--;
+                    moves++;
+                }
+                else {
+                    cout << "Cannot place a warning sign on an already uncovered square! :)" << endl;
+                }
+            }
+            else if (cmd == 'r') {
+                if (playerBoard[r][c] == '!') {
+                    cout << "That square has a '!' warning sign! Remove it first before uncovering :)" << endl;
+                    continue;
+                }
+                if (playerBoard[r][c] != '.') {
+                    cout << "That square is already uncovered! :)" << endl;
+                    continue;
+                }
+
+                // Safe First Move rule: if very first 'r' hits 'H', relocate it
+                if (!firstMoveDone) {
+                    firstMoveDone = true;
+                    if (solutionBoard[r][c] == 'H') {
+                        safeFirstMove(solutionBoard, rows, cols, r, c);
+                    }
+                }
+
+                moves++;
+
+                if (solutionBoard[r][c] == 'H') {
+                    playerBoard[r][c] = 'H';
+                    drawScreen(playerBoard, rows, cols, holes, flags, moves);
+                    cout << "BOOM! You hit a hole at (" << rInput << ", " << cInput << ")! Game Over!" << endl;
+                    gameOver = true;
+                }
+                else {
+                    playerBoard[r][c] = solutionBoard[r][c];
+                }
+            }
+        }
+        else {
+			cin.ignore(10000, '\n'); // remove bad input from buffer
+            cout << "Invalid command! Use 'r' for uncover, 'f' for flag, or 'q' for quit :)" << endl;
+        }
+    }
+
     // Free dynamic memory
     deleteGrid(playerBoard, rows);
     deleteGrid(solutionBoard, rows);
@@ -155,6 +245,22 @@ void calculateClues(char** solution, int rows, int cols) {
     }
 }
 
+// Safe First Move - move hole to first empty square from (0, 0) and recalculate clues
+void safeFirstMove(char** solution, int rows, int cols, int hitR, int hitC) {
+    bool moved = false;
+    for (int i = 0; i < rows && !moved; i++) {
+        for (int j = 0; j < cols && !moved; j++) {
+            if (solution[i][j] != 'H' && !(i == hitR && j == hitC)) {
+                solution[i][j] = 'H';
+                moved = true;
+            }
+        }
+    }
+
+    solution[hitR][hitC] = '.';
+    calculateClues(solution, rows, cols);
+}
+
 // Load hole positions from file
 bool loadTestBoard(const char* filename, char*** solution, int* rows, int* cols, int* totalHoles) {
     ifstream reader(filename);
@@ -192,7 +298,7 @@ bool loadTestBoard(const char* filename, char*** solution, int* rows, int* cols,
 void drawScreen(char** grid, int rows, int cols, int totalHoles, int flags, int moves) {
     cout << endl;
     cout << "========================================" << endl;
-    cout << "           (\\_/)                        " << endl;
+    cout << "           (\\___/)                        " << endl;
     cout << "           (='.'=)   BUNNY GARDEN       " << endl;
     cout << "           (\")_(\")                      " << endl;
     cout << "========================================" << endl;
