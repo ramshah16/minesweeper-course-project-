@@ -16,7 +16,7 @@ bool loadTestBoard(const char* filename, char*** solution, int* rows, int* cols,
 void safeFirstMove(char** solution, int rows, int cols, int hitR, int hitC);
 
 int main() {
-    srand(static_cast<unsigned int>(time(0)));
+	srand(static_cast<unsigned int>(time(0))); // Random number generator
 
     int mode = 0;
     bool invalid = true;
@@ -26,7 +26,10 @@ int main() {
         cout << "Select Mode (1 = Normal Mode, 2 = Test Mode): " << endl;
         if (readInt(&mode)) {
             if (mode == 1 || mode == 2) invalid = false;
-            else cout << "Invalid choice! Enter 1 or 2 :)" << endl;
+            else {
+                cout << "Invalid choice :( " << endl;
+                cout << "Enter 1 or 2 :)" << endl;
+            }
         }
         else cout << "Please enter a number! :)" << endl;
     }
@@ -41,9 +44,12 @@ int main() {
             cout << "Enter number of rows (2 TO 30): " << endl;
             if (readInt(&rows)) {
                 if (rows >= 2 && rows <= 30) invalid = false;
-                else cout << "Invalid rows! Try again :)" << endl;
+                else {
+                    cout << "Invalid rows :( " << endl;
+                    cout << "Try Again :) " << endl; 
+                }
             }
-            else cout << "Please enter a number! :)" << endl;
+            else cout << "Please enter a number :)" << endl;
         }
 
         invalid = true;
@@ -51,9 +57,12 @@ int main() {
             cout << "Enter number of columns (2 TO 30): " << endl;
             if (readInt(&cols)) {
                 if (cols >= 2 && cols <= 30) invalid = false;
-                else cout << "Invalid columns! Try again :)" << endl;
+                else {
+                    cout << "Invalid columns :( " << endl;
+                    cout << "Try Again :) " << endl;
+                }
             }
-            else cout << "Please enter a number! :)" << endl;
+            else cout << "Please enter a number :)" << endl;
         }
 
         int totalSquares = rows * cols;
@@ -62,9 +71,12 @@ int main() {
             cout << "Enter the number of holes you want in the grid (1 TO " << totalSquares - 1 << "): " << endl;
             if (readInt(&holes)) {
                 if (holes >= 1 && holes <= totalSquares - 1) invalid = false;
-                else cout << "Invalid number of holes! Try again :)" << endl;
+                else {
+                    cout << "Invalid number of holes :( " << endl;
+                    cout << "Try Again :) " << endl;
+                }
             }
-            else cout << "Please enter a number! :)" << endl;
+            else cout << "Please enter a number :)" << endl;
         }
 
         solutionBoard = createGrid(rows, cols);
@@ -74,11 +86,11 @@ int main() {
     else {
         // test mode
         if (!loadTestBoard("test_board.txt", &solutionBoard, &rows, &cols, &holes)) {
-            cout << "Error: Could not open or read test_board.txt!" << endl;
+            cout << "Error: Could not open or read test_board.txt  :(" << endl;
             return 1;
         }
         calculateClues(solutionBoard, rows, cols);
-        cout << "Loaded test_board.txt successfully! (" << rows << "x" << cols << " with " << holes << " holes)" << endl;
+        cout << "Loaded test_board.txt successfully!! (" << rows << "x" << cols << " with " << holes << " holes)" << endl;
     }
 
     // Create the visible player board filled with .
@@ -100,7 +112,8 @@ int main() {
         if (!(cin >> cmd)) {
             cin.clear();
             cin.ignore(10000, '\n');
-            cout << "Invalid input! Try again :)" << endl;
+            cout << "Invalid input :( " << endl;
+            cout << "Try Again :) " << endl;
             continue;
         }
 
@@ -113,7 +126,8 @@ int main() {
         else if (cmd == 'r' || cmd == 'f') {
             int rInput, cInput;
             if (!readInt(&rInput) || !readInt(&cInput)) {
-                cout << "Invalid coordinates! Please enter numbers for row and col :)" << endl;
+                cout << "Invalid coordinates :( " << endl;
+                cout << "Try Again :) " << endl;
                 continue;
             }
 
@@ -123,7 +137,8 @@ int main() {
 
             // Validate coordinates are inside the grid
             if (r < 0 || r >= rows || c < 0 || c >= cols) {
-                cout << "Out of bounds! Row must be 1 to " << rows << " and Col must be 1 to " << cols << " :)" << endl;
+                cout << "Out of bounds :( " << endl;
+                cout << "Row must be 1 to " << rows << " and Col must be 1 to " << cols << " :)" << endl;
                 continue;
             }
 
@@ -139,7 +154,8 @@ int main() {
                     moves++;
                 }
                 else {
-                    cout << "Cannot place a warning sign on an already uncovered square! :)" << endl;
+                    cout << "Cannot place a warning sign on an already uncovered square! :(" << endl;
+                    cout << "Try Again :) " << endl;
                 }
             }
             else if (cmd == 'r') {
@@ -165,7 +181,7 @@ int main() {
                 if (solutionBoard[r][c] == 'H') {
                     playerBoard[r][c] = 'H';
                     drawScreen(playerBoard, rows, cols, holes, flags, moves);
-                    cout << "BOOM! You hit a hole at (" << rInput << ", " << cInput << ")! Game Over!" << endl;
+                    cout << "BOOM! You hit a hole :(  at (" << rInput << ", " << cInput << ")! Game Over!" << endl;
                     gameOver = true;
                 }
                 else {
@@ -175,7 +191,8 @@ int main() {
         }
         else {
 			cin.ignore(10000, '\n'); // remove bad input from buffer
-            cout << "Invalid command! Use 'r' for uncover, 'f' for flag, or 'q' for quit :)" << endl;
+            cout << "Invalid command :( " << endl;
+            cout << "Use 'r' for uncover, 'f' for flag, or 'q' for quit :)" << endl;
         }
     }
 
