@@ -17,6 +17,7 @@ void safeFirstMove(char** solution, int rows, int cols, int hitR, int hitC);
 void revealCells(char** playerBoard, char** solutionBoard, int rows, int cols, int r, int c);
 void revealAllHoles(char** playerBoard, char** solutionBoard, int rows, int cols);
 bool checkWin(char** playerBoard, char** solutionBoard, int rows, int cols);
+void giveHint(char** playerBoard, int rows, int cols);
 
 int main() {
     srand(static_cast<unsigned int>(time(0))); // Random number generator
@@ -111,7 +112,7 @@ int main() {
     while (!gameOver) {
         drawScreen(playerBoard, rows, cols, holes, flags, moves);
 
-        cout << "Commands: r for uncover, f for flag, q for quit" << endl;
+        cout << "Commands: r (reveal), f (flag), h (hint), q (quit)" << endl;
         cout << "Enter command: ";
 
         char cmd;
@@ -125,7 +126,10 @@ int main() {
 
         cmd = static_cast<char>(tolower(cmd));
 
-        if (cmd == 'q') {
+        if (cmd == 'h') {
+            giveHint(playerBoard, rows, cols);
+        }
+        else if (cmd == 'q') {
             int elapsedSeconds = static_cast<int>(difftime(time(0), startTime));
             cout << "Thanks for playing! Total hops: " << moves
                 << " | Time taken: " << elapsedSeconds << " seconds. Goodbye :)" << endl;
@@ -133,6 +137,7 @@ int main() {
         }
         else if (cmd == 'r' || cmd == 'f') {
             int rInput, cInput;
+            cout << "Enter row and column number: " << endl;
             if (!readInt(&rInput) || !readInt(&cInput)) {
                 cout << "Invalid coordinates :( " << endl;
                 cout << "Try Again :) " << endl;
@@ -216,7 +221,7 @@ int main() {
         else {
             cin.ignore(10000, '\n'); // remove bad input from buffer
             cout << "Invalid command :( " << endl;
-            cout << "Use 'r' for uncover, 'f' for flag, or 'q' for quit :)" << endl;
+            cout << "Use 'r row col', 'f row col', 'h', or 'q' :)" << endl;
         }
     }
 
@@ -307,7 +312,7 @@ bool loadTestBoard(const char* filename, char*** solution, int* rows, int* cols,
     ifstream reader(filename);
     if (!reader.is_open()) return false;
 
-    //if empty file
+    // if empty file
     if (!(reader >> *rows >> *cols >> *totalHoles)) {
         reader.close();
         return false;
@@ -430,12 +435,12 @@ void revealCells(char** playerBoard, char** solutionBoard, int rows, int cols, i
     } while (changed);
 }
 
-// Reveal all hidden holes as '0' when the player wins or loses
+// Reveal all hidden holes as 'O' when the player wins or loses
 void revealAllHoles(char** playerBoard, char** solutionBoard, int rows, int cols) {
     for (int r = 0; r < rows; r++) {
         for (int c = 0; c < cols; c++) {
             if (solutionBoard[r][c] == 'H') {
-                playerBoard[r][c] = '0';
+                playerBoard[r][c] = 'O';
             }
         }
     }
@@ -452,4 +457,60 @@ bool checkWin(char** playerBoard, char** solutionBoard, int rows, int cols) {
         }
     }
     return true;
+}
+
+//  hint system
+void giveHint(char** playerBoard, int rows, int cols) {
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            // Only inspect visible clue numbers ('1' to '8')
+            if (playerBoard[r][c] < '1' || playerBoard[r][c] > '8') continue;
+
+            int clueNum = playerBoard[r][c] - '0'; //ascii code
+            int flagCount = 0;
+            int hiddenCount = 0;
+            int targetR = -1;
+            int targetC = -1;
+
+            // Count flagged ('!') and unflagged hidden ('.') neighbors
+            for (int dr = -1; dr <= 1; dr++) {
+                for (int dc = -1; dc <= 1; dc++) {
+                    if (dr == 0 && dc == 0) continue; //holes
+
+                    int nr = r + dr;
+                    int nc = c + dc;
+
+                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                        if (playerBoard[nr][nc] == '!') {
+                            flagCount++;
+                        }
+                        else if (playerBoard[nr][nc] == '.') {
+                            hiddenCount++;
+                            if (targetR == -1) {
+                                targetR = nr;
+                                targetC = nc;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Rule 1: All holes around this clue are already flagged -> remaining hidden neighbor is SAFE
+            if (flagCount == clueNum && hiddenCount > 0) {
+                cout << endl << "BUNNY HINT: Square (" << (targetR + 1) << ", " << (targetC + 1) << ") is SAFE to uncover!" << endl;
+                cout << "Reason: Clue '" << clueNum << "' at (" << (r + 1) << ", " << (c + 1) << ") already has all " << flagCount << " hole(s) flagged around it." << endl;
+                return;
+            }
+
+            // Rule 2: Remaining hidden neighbors equal remaining holes needed -> hidden neighbor is a HOLE
+            int remainingHoles = clueNum - flagCount;
+            if (remainingHoles > 0 && hiddenCount == remainingHoles) {
+                cout << endl << "BUNNY HINT: Square (" << (targetR + 1) << ", " << (targetC + 1) << ") is a HOLE (flag it)!" << endl;
+                cout << "Reason: Clue '" << clueNum << "' at (" << (r + 1) << ", " << (c + 1) << ") still needs " << remainingHoles << " hole(s) and only has " << hiddenCount << " hidden neighbor(s) left." << endl;
+                return;
+            }
+        }
+    }
+
+    cout << endl << "BUNNY HINT: No guaranteed logical move found right now—try uncovering a new spot! :)" << endl;
 }
