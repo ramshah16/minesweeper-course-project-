@@ -14,6 +14,8 @@ void placeHolesRandomly(char** solution, int rows, int cols, int totalHoles);
 void calculateClues(char** solution, int rows, int cols);
 bool loadTestBoard(const char* filename, char*** solution, int* rows, int* cols, int* totalHoles);
 void safeFirstMove(char** solution, int rows, int cols, int hitR, int hitC);
+void revealCells(char** playerBoard, char** solutionBoard, int rows, int cols, int r, int c);
+
 
 int main() {
 	srand(static_cast<unsigned int>(time(0))); // Random number generator
@@ -185,7 +187,7 @@ int main() {
                     gameOver = true;
                 }
                 else {
-                    playerBoard[r][c] = solutionBoard[r][c];
+                    revealCells(playerBoard, solutionBoard, rows, cols, r, c);
                 }
             }
         }
@@ -257,7 +259,7 @@ void calculateClues(char** solution, int rows, int cols) {
                     }
                 }
             }
-            solution[r][c] = static_cast<char>('0' + holeCount);
+            solution[r][c] = static_cast<char>('0' + holeCount); // because our board is char type
         }
     }
 }
@@ -348,4 +350,61 @@ void deleteGrid(char** grid, int rows) {
         delete[] grid[i];
     }
     delete[] grid;
+}
+
+
+void revealCells(char** playerBoard, char** solutionBoard, int rows, int cols, int startR, int startC) {
+    // if out of bounds or already revealed/flagged
+    if (startR < 0 || startR >= rows || startC < 0 || startC >= cols) return;
+    if (playerBoard[startR][startC] != '.') return;
+
+    // If the starting square is a clue number 1-8, reveal it and stop
+    if (solutionBoard[startR][startC] != '0') {
+        playerBoard[startR][startC] = solutionBoard[startR][startC];
+        return;
+    }
+
+    // Reveal the starting 0 patch as v
+    playerBoard[startR][startC] = 'v';
+
+    // scan the board until no new cells are uncovered
+    bool changed;
+    do {
+        changed = false;
+
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                // Only check cells that are still hidden grass "."
+                if (playerBoard[r][c] != '.') continue;
+
+                // Check if at least one of its 8 neighbors is already an uncovered v
+                bool touchesCarrot = false;
+                for (int dr = -1; dr <= 1 && !touchesCarrot; dr++) {
+                    for (int dc = -1; dc <= 1 && !touchesCarrot; dc++) {
+                        if (dr == 0 && dc == 0) continue;
+
+                        int nr = r + dr;
+                        int nc = c + dc;
+
+                        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                            if (playerBoard[nr][nc] == 'v') {
+                                touchesCarrot = true;
+                            }
+                        }
+                    }
+                }
+
+                // If it touches an uncovered v, reveal it as v or a clue number
+                if (touchesCarrot) {
+                    if (solutionBoard[r][c] == '0') {
+                        playerBoard[r][c] = 'v';
+                    }
+                    else {
+                        playerBoard[r][c] = solutionBoard[r][c];
+                    }
+                    changed = true;
+                }
+            }
+        }
+    } while (changed);
 }
