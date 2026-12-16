@@ -19,6 +19,7 @@ const char* C_AQUA = "\033[38;5;159m"; // Pastel aqua
 bool readInt(int* value);
 char** createGrid(int rows, int cols);
 void printBanner();
+void storyTime();
 void drawScreen(char** grid, int rows, int cols, int totalHoles, int flags, int moves);
 void printPastelCell(char cell);
 void deleteGrid(char** grid, int rows);
@@ -43,6 +44,8 @@ int main() {
     // Main Starting Menu Loop
     while (!exitProgram) {
         printBanner();
+        storyTime();
+
         cout << C_MINT << "1. Play Game" << C_RESET << endl;
         cout << C_SKY << "2. View Statistics" << C_RESET << endl;
         cout << C_PEACH << "3. Exit" << C_RESET << endl;
@@ -203,10 +206,8 @@ int main() {
         while (!gameOver) {
             drawScreen(playerBoard, rows, cols, holes, flags, moves);
 
-            cout << C_LAV << "Commands: " << C_MINT << "r (reveal)" << C_LAV << ", "
-                << C_PINK << "f (flag)" << C_LAV << ", "
-                << C_YELLOW << "h (hint)" << C_LAV << ", "
-                << C_PEACH << "q (quit)" << C_RESET << endl;
+            cout << C_LAV << "Commands: " << C_MINT << "r (reveal)" << C_LAV << ", " << C_PINK << "f (flag)" << C_LAV << ", "
+            << C_YELLOW << "h (hint)" << C_LAV << ", " << C_PEACH << "q (quit)" << C_RESET << endl;
             cout << C_AQUA << "Enter command: " << C_RESET;
 
             char cmd;
@@ -251,9 +252,14 @@ int main() {
 
                 if (cmd == 'f') {
                     if (playerBoard[r][c] == '.') {
-                        playerBoard[r][c] = '!';
-                        flags++;
-                        moves++;
+                        if (flags >= holes) {
+                            cout << C_PINK << "No warning flags left! Remove an existing '!' flag first :)" << C_RESET << endl;
+                        }
+                        else {
+                            playerBoard[r][c] = '!';
+                            flags++;
+                            moves++;
+                        }
                     }
                     else if (playerBoard[r][c] == '!') {
                         playerBoard[r][c] = '.';
@@ -325,7 +331,7 @@ int main() {
             else {
                 cin.ignore(10000, '\n'); // remove bad input from buffer
                 cout << C_PEACH << "Invalid command :( " << endl;
-                cout << "Use 'r row col', 'f row col', 'h', or 'q' :)" << C_RESET << endl;
+                cout << "Use 'r' , 'f', 'h', or 'q' :)" << C_RESET << endl;
             }
         }
 
@@ -449,11 +455,11 @@ bool loadTestBoard(const char* filename, char*** solution, int* rows, int* cols,
 // Print pastel Bunny Garden header banner
 void printBanner() {
     cout << endl;
-    cout << C_LAV << "========================================" << C_RESET << endl;
-    cout << C_PINK << "           (\\___/)                        " << C_RESET << endl;
-    cout << C_PINK << "           (='.'=)   " << C_LAV << "BUNNY GARDEN" << C_RESET << endl;
-    cout << C_PINK << "           (\")_(\")                      " << C_RESET << endl;
-    cout << C_LAV << "========================================" << C_RESET << endl;
+    cout << C_LAV << "==========================================================" << C_RESET << endl;
+    cout << C_PINK << "                    (\\___/)                        " << C_RESET << endl;
+    cout << C_PINK << "                    (='.'=)   " << C_LAV << "BUNNY GARDEN" << C_RESET << endl;
+    cout << C_PINK << "                    (\")_(\")                      " << C_RESET << endl;
+    cout << C_LAV << "==========================================================" << C_RESET << endl;
 }
 
 // Print each board symbol in its own pastel ANSI color
@@ -480,9 +486,7 @@ void printPastelCell(char cell) {
 
 void drawScreen(char** grid, int rows, int cols, int totalHoles, int flags, int moves) {
     printBanner();
-    cout << C_PEACH << "Holes Left: " << (totalHoles - flags)
-        << C_LAV << "   |   "
-        << C_SKY << "Moves: " << moves << C_RESET << endl << endl;
+    cout << C_PEACH << "Holes Left: " << (totalHoles - flags) << C_LAV << "   |   " << C_SKY << "Moves: " << moves << C_RESET << endl << endl;
 
     // Column headers
     cout << "    ";
@@ -725,4 +729,22 @@ void viewStats() {
         }
     }
     cout << C_LAV << "========================================================" << C_RESET << endl;
-} 
+}
+void storyTime()
+{
+   
+    cout << C_PINK << "                        STORYTIME                         " << endl;
+    cout << C_LAV << "==========================================================" << endl;
+    cout << C_PINK << "Your little bunny's tummy is rumbling, and his favorite\n"
+        << "sweet carrots (" << C_MINT << "v" << C_PINK << ") are buried somewhere out in the meadow!\n"
+        << "Right now, the entire garden is covered in thick, fluffy\n"
+        << "grass (" << C_AQUA << "." << C_PINK << "), hiding both delicious snacks and sneaky,\n"
+        << "deep rabbit holes (" << C_PEACH << "O" << C_PINK << ").\n\n"
+        << "Use the clue numbers to sniff out danger, and plant a\n"
+        << "pastel warning flag (" << C_YELLOW << "!" << C_PINK << ") wherever you suspect a trap is\n"
+        << "lurking. Hop carefully - one wrong step and down the\n"
+        << "burrow he goes! Best of luck filling your bunny's basket!" << C_RESET << endl;
+    cout << C_LAV << "==========================================================" << endl;
+    cout << endl;
+
+}
