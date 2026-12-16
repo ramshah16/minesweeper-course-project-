@@ -9,6 +9,7 @@ using namespace std;
 bool readInt(int* value);
 char** createGrid(int rows, int cols);
 void drawScreen(char** grid, int rows, int cols, int totalHoles, int flags, int moves);
+void printPastelCell(char cell);
 void deleteGrid(char** grid, int rows);
 void placeHolesRandomly(char** solution, int rows, int cols, int totalHoles);
 void calculateClues(char** solution, int rows, int cols);
@@ -18,8 +19,6 @@ void revealCells(char** playerBoard, char** solutionBoard, int rows, int cols, i
 void revealAllHoles(char** playerBoard, char** solutionBoard, int rows, int cols);
 bool checkWin(char** playerBoard, char** solutionBoard, int rows, int cols);
 void giveHint(char** playerBoard, int rows, int cols);
-
-// Day 8: Statistics helper functions
 void loadStats(int played[4], int won[4], int bestTime[4]);
 void saveStats(const int played[4], const int won[4], const int bestTime[4]);
 void viewStats();
@@ -438,6 +437,29 @@ bool loadTestBoard(const char* filename, char*** solution, int* rows, int* cols,
     return true;
 }
 
+// Print each board symbol in its own pastel ANSI color
+void printPastelCell(char cell) {
+    const char* RESET = "\033[0m";
+    const char* color = RESET;
+
+    switch (cell) {
+    case 'v': color = "\033[38;5;120m"; break; // Mint green (Safe Carrot Patch)
+    case '!': color = "\033[38;5;218m"; break; // Pastel pink (Warning Flag)
+    case 'O': color = "\033[38;5;216m"; break; // Peach (Revealed Bunny Hole)
+    case '1': color = "\033[38;5;153m"; break; // Pastel sky blue
+    case '2': color = "\033[38;5;157m"; break; // Soft pistachio green
+    case '3': color = "\033[38;5;224m"; break; // Blush rose pink
+    case '4': color = "\033[38;5;183m"; break; // Pastel lavender
+    case '5': color = "\033[38;5;223m"; break; // Warm apricot / peach
+    case '6': color = "\033[38;5;159m"; break; // Pastel aqua
+    case '7': color = "\033[38;5;229m"; break; // Buttercream pastel yellow
+    case '8': color = "\033[38;5;189m"; break; // Lilac mist
+    default:  color = "\033[38;5;250m"; break; // Soft light gray for '.' grass
+    }
+
+    cout << " " << color << cell << RESET << " ";
+}
+
 void drawScreen(char** grid, int rows, int cols, int totalHoles, int flags, int moves) {
     cout << endl;
     cout << "========================================" << endl;
@@ -462,7 +484,7 @@ void drawScreen(char** grid, int rows, int cols, int totalHoles, int flags, int 
     for (int i = 0; i < rows; i++) {
         cout << setw(2) << i + 1 << " |";
         for (int j = 0; j < cols; j++) {
-            cout << setw(2) << grid[i][j] << " ";
+            printPastelCell(grid[i][j]);
         }
         cout << endl;
     }
@@ -592,14 +614,14 @@ void giveHint(char** playerBoard, int rows, int cols) {
                 }
             }
 
-            // Rule 1: All holes around this clue are already flagged -> remaining hidden neighbor is SAFE
+            // All holes around this clue are already flagged -> remaining hidden neighbor is SAFE
             if (flagCount == clueNum && hiddenCount > 0) {
                 cout << endl << "BUNNY HINT: Square (" << (targetR + 1) << ", " << (targetC + 1) << ") is SAFE to uncover!" << endl;
                 cout << "Reason: Clue '" << clueNum << "' at (" << (r + 1) << ", " << (c + 1) << ") already has all " << flagCount << " hole(s) flagged around it." << endl;
                 return;
             }
 
-            // Rule 2: Remaining hidden neighbors equal remaining holes needed -> hidden neighbor is a HOLE
+            // Remaining hidden neighbors equal remaining holes needed -> hidden neighbor is a HOLE
             int remainingHoles = clueNum - flagCount;
             if (remainingHoles > 0 && hiddenCount == remainingHoles) {
                 cout << endl << "BUNNY HINT: Square (" << (targetR + 1) << ", " << (targetC + 1) << ") is a HOLE (flag it)!" << endl;
@@ -662,7 +684,7 @@ void recordGameResult(int diffIndex, bool didWin, int elapsedSeconds) {
     saveStats(played, won, bestTime);
 }
 
-// Day 8: Display formatted statistics table from stats.txt
+// Display formatted statistics table from stats.txt
 void viewStats() {
     int played[4], won[4], bestTime[4];
     loadStats(played, won, bestTime);
