@@ -15,10 +15,11 @@ void calculateClues(char** solution, int rows, int cols);
 bool loadTestBoard(const char* filename, char*** solution, int* rows, int* cols, int* totalHoles);
 void safeFirstMove(char** solution, int rows, int cols, int hitR, int hitC);
 void revealCells(char** playerBoard, char** solutionBoard, int rows, int cols, int r, int c);
-
+void revealAllHoles(char** playerBoard, char** solutionBoard, int rows, int cols);
+bool checkWin(char** playerBoard, char** solutionBoard, int rows, int cols);
 
 int main() {
-	srand(static_cast<unsigned int>(time(0))); // Random number generator
+    srand(static_cast<unsigned int>(time(0))); // Random number generator
 
     int mode = 0;
     bool invalid = true;
@@ -48,7 +49,7 @@ int main() {
                 if (rows >= 2 && rows <= 30) invalid = false;
                 else {
                     cout << "Invalid rows :( " << endl;
-                    cout << "Try Again :) " << endl; 
+                    cout << "Try Again :) " << endl;
                 }
             }
             else cout << "Please enter a number :)" << endl;
@@ -103,7 +104,10 @@ int main() {
     bool firstMoveDone = false;
     bool gameOver = false;
 
-    // Day 3: Command Loop
+    // Start timer when gameplay begins
+    time_t startTime = time(0);
+
+    // Command Loop
     while (!gameOver) {
         drawScreen(playerBoard, rows, cols, holes, flags, moves);
 
@@ -122,7 +126,9 @@ int main() {
         cmd = static_cast<char>(tolower(cmd));
 
         if (cmd == 'q') {
-            cout << "Thanks for playing! Goodbye :)" << endl;
+            int elapsedSeconds = static_cast<int>(difftime(time(0), startTime));
+            cout << "Thanks for playing! Total hops: " << moves
+                << " | Time taken: " << elapsedSeconds << " seconds. Goodbye :)" << endl;
             break;
         }
         else if (cmd == 'r' || cmd == 'f') {
@@ -161,6 +167,7 @@ int main() {
                 }
             }
             else if (cmd == 'r') {
+                // Block uncovering a square with a flag
                 if (playerBoard[r][c] == '!') {
                     cout << "That square has a '!' warning sign! Remove it first before uncovering :)" << endl;
                     continue;
@@ -180,19 +187,34 @@ int main() {
 
                 moves++;
 
+                // Loss condition
                 if (solutionBoard[r][c] == 'H') {
-                    playerBoard[r][c] = 'H';
+                    revealAllHoles(playerBoard, solutionBoard, rows, cols);
+                    int elapsedSeconds = static_cast<int>(difftime(time(0), startTime));
+
                     drawScreen(playerBoard, rows, cols, holes, flags, moves);
-                    cout << "BOOM! You hit a hole :(  at (" << rInput << ", " << cInput << ")! Game Over!" << endl;
+                    cout << "BOOM! You hit a hole :( at (" << rInput << ", " << cInput << ")! Game Over!" << endl;
+                    cout << "Total Hops (Moves): " << moves << " | Time Taken: " << elapsedSeconds << " seconds" << endl;
                     gameOver = true;
                 }
                 else {
                     revealCells(playerBoard, solutionBoard, rows, cols, r, c);
+
+                    // Win condition
+                    if (checkWin(playerBoard, solutionBoard, rows, cols)) {
+                        revealAllHoles(playerBoard, solutionBoard, rows, cols);
+                        int elapsedSeconds = static_cast<int>(difftime(time(0), startTime));
+
+                        drawScreen(playerBoard, rows, cols, holes, flags, moves);
+                        cout << "CONGRATULATIONS! Your bunny found all the safe carrots! YOU WIN! :)" << endl;
+                        cout << "Total Hops (Moves): " << moves << " | Time Taken: " << elapsedSeconds << " seconds" << endl;
+                        gameOver = true;
+                    }
                 }
             }
         }
         else {
-			cin.ignore(10000, '\n'); // remove bad input from buffer
+            cin.ignore(10000, '\n'); // remove bad input from buffer
             cout << "Invalid command :( " << endl;
             cout << "Use 'r' for uncover, 'f' for flag, or 'q' for quit :)" << endl;
         }
@@ -352,7 +374,6 @@ void deleteGrid(char** grid, int rows) {
     delete[] grid;
 }
 
-
 void revealCells(char** playerBoard, char** solutionBoard, int rows, int cols, int startR, int startC) {
     // if out of bounds or already revealed/flagged
     if (startR < 0 || startR >= rows || startC < 0 || startC >= cols) return;
@@ -407,4 +428,28 @@ void revealCells(char** playerBoard, char** solutionBoard, int rows, int cols, i
             }
         }
     } while (changed);
+}
+
+// Reveal all hidden holes as '0' when the player wins or loses
+void revealAllHoles(char** playerBoard, char** solutionBoard, int rows, int cols) {
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            if (solutionBoard[r][c] == 'H') {
+                playerBoard[r][c] = '0';
+            }
+        }
+    }
+}
+
+// Check if every non-hole square has been uncovered
+bool checkWin(char** playerBoard, char** solutionBoard, int rows, int cols) {
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            // If a square is NOT a hole, and is still hidden ('.') or flagged ('!'), player hasn't won yet
+            if (solutionBoard[r][c] != 'H' && (playerBoard[r][c] == '.' || playerBoard[r][c] == '!')) {
+                return false;
+            }
+        }
+    }
+    return true;
 }
