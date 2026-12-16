@@ -6,8 +6,19 @@
 #include <cctype>
 using namespace std;
 
+// Pastel ANSI color constants
+const char* C_RESET = "\033[0m";
+const char* C_PINK = "\033[38;5;218m"; // Pastel pink
+const char* C_MINT = "\033[38;5;120m"; // Mint green
+const char* C_SKY = "\033[38;5;153m"; // Pastel sky blue
+const char* C_LAV = "\033[38;5;183m"; // Pastel lavender
+const char* C_PEACH = "\033[38;5;216m"; // Pastel peach
+const char* C_YELLOW = "\033[38;5;229m"; // Buttercream yellow
+const char* C_AQUA = "\033[38;5;159m"; // Pastel aqua
+
 bool readInt(int* value);
 char** createGrid(int rows, int cols);
+void printBanner();
 void drawScreen(char** grid, int rows, int cols, int totalHoles, int flags, int moves);
 void printPastelCell(char cell);
 void deleteGrid(char** grid, int rows);
@@ -31,32 +42,27 @@ int main() {
 
     // Main Starting Menu Loop
     while (!exitProgram) {
-        cout << endl;
-        cout << "========================================" << endl;
-        cout << "           (\\___/)                        " << endl;
-        cout << "           (='.'=)   BUNNY GARDEN       " << endl;
-        cout << "           (\")_(\")                      " << endl;
-        cout << "========================================" << endl;
-        cout << "1. Play Game" << endl;
-        cout << "2. View Statistics" << endl;
-        cout << "3. Exit" << endl;
+        printBanner();
+        cout << C_MINT << "1. Play Game" << C_RESET << endl;
+        cout << C_SKY << "2. View Statistics" << C_RESET << endl;
+        cout << C_PEACH << "3. Exit" << C_RESET << endl;
 
         int menuChoice = 0;
         bool invalid = true;
         while (invalid) {
-            cout << "Enter your choice (1 - 3): " << endl;
+            cout << C_YELLOW << "Enter your choice (1 - 3): " << C_RESET << endl;
             if (readInt(&menuChoice)) {
                 if (menuChoice >= 1 && menuChoice <= 3) invalid = false;
                 else {
-                    cout << "Invalid choice :( " << endl;
-                    cout << "Enter 1, 2, or 3 :)" << endl;
+                    cout << C_PEACH << "Invalid choice :( " << endl;
+                    cout << "Enter 1, 2, or 3 :)" << C_RESET << endl;
                 }
             }
-            else cout << "Please enter a number! :)" << endl;
+            else cout << C_PEACH << "Please enter a number! :)" << C_RESET << endl;
         }
 
         if (menuChoice == 3) {
-            cout << "Thanks for visiting Bunny Garden! Goodbye :)" << endl;
+            cout << C_PINK << "Thanks for visiting Bunny Garden! Goodbye :)" << C_RESET << endl;
             break;
         }
         else if (menuChoice == 2) {
@@ -70,15 +76,15 @@ int main() {
 
         // Select Game Mode (Normal vs Test Mode)
         while (invalid) {
-            cout << "Select Mode (1 = Normal Mode, 2 = Test Mode): " << endl;
+            cout << C_AQUA << "Select Mode (1 = Normal Mode, 2 = Test Mode): " << C_RESET << endl;
             if (readInt(&mode)) {
                 if (mode == 1 || mode == 2) invalid = false;
                 else {
-                    cout << "Invalid choice :( " << endl;
-                    cout << "Enter 1 or 2 :)" << endl;
+                    cout << C_PEACH << "Invalid choice :( " << endl;
+                    cout << "Enter 1 or 2 :)" << C_RESET << endl;
                 }
             }
-            else cout << "Please enter a number! :)" << endl;
+            else cout << C_PEACH << "Please enter a number! :)" << C_RESET << endl;
         }
 
         int rows = 0, cols = 0, holes = 0;
@@ -88,24 +94,24 @@ int main() {
         if (mode == 1) {
             // Difficulty Menu
             cout << endl;
-            cout << "--- Select Difficulty ---" << endl;
-            cout << "1. Easy   (9x9 grid, 10 holes)" << endl;
-            cout << "2. Medium (16x16 grid, 40 holes)" << endl;
-            cout << "3. Hard   (16x30 grid, 99 holes)" << endl;
-            cout << "4. Custom (Choose your own size and holes)" << endl;
+            cout << C_LAV << "--- Select Difficulty ---" << C_RESET << endl;
+            cout << C_MINT << "1. Easy   (9x9 grid, 10 holes)" << C_RESET << endl;
+            cout << C_SKY << "2. Medium (16x16 grid, 40 holes)" << C_RESET << endl;
+            cout << C_PINK << "3. Hard   (16x30 grid, 99 holes)" << C_RESET << endl;
+            cout << C_YELLOW << "4. Custom (Choose your own size and holes)" << C_RESET << endl;
 
             int diffChoice = 0;
             invalid = true;
             while (invalid) {
-                cout << "Enter difficulty (1 - 4): " << endl;
+                cout << C_AQUA << "Enter difficulty (1 - 4): " << C_RESET << endl;
                 if (readInt(&diffChoice)) {
                     if (diffChoice >= 1 && diffChoice <= 4) invalid = false;
                     else {
-                        cout << "Invalid difficulty :( " << endl;
-                        cout << "Enter 1, 2, 3, or 4 :)" << endl;
+                        cout << C_PEACH << "Invalid difficulty :( " << endl;
+                        cout << "Enter 1, 2, 3, or 4 :)" << C_RESET << endl;
                     }
                 }
-                else cout << "Please enter a number :)" << endl;
+                else cout << C_PEACH << "Please enter a number :)" << C_RESET << endl;
             }
 
             diffIndex = diffChoice - 1;
@@ -129,42 +135,42 @@ int main() {
                 // Custom difficulty
                 invalid = true;
                 while (invalid) {
-                    cout << "Enter number of rows (2 TO 30): " << endl;
+                    cout << C_SKY << "Enter number of rows (2 TO 30): " << C_RESET << endl;
                     if (readInt(&rows)) {
                         if (rows >= 2 && rows <= 30) invalid = false;
                         else {
-                            cout << "Invalid rows :( " << endl;
-                            cout << "Try Again :) " << endl;
+                            cout << C_PEACH << "Invalid rows :( " << endl;
+                            cout << "Try Again :) " << C_RESET << endl;
                         }
                     }
-                    else cout << "Please enter a number :)" << endl;
+                    else cout << C_PEACH << "Please enter a number :)" << C_RESET << endl;
                 }
 
                 invalid = true;
                 while (invalid) {
-                    cout << "Enter number of columns (2 TO 30): " << endl;
+                    cout << C_SKY << "Enter number of columns (2 TO 30): " << C_RESET << endl;
                     if (readInt(&cols)) {
                         if (cols >= 2 && cols <= 30) invalid = false;
                         else {
-                            cout << "Invalid columns :( " << endl;
-                            cout << "Try Again :) " << endl;
+                            cout << C_PEACH << "Invalid columns :( " << endl;
+                            cout << "Try Again :) " << C_RESET << endl;
                         }
                     }
-                    else cout << "Please enter a number :)" << endl;
+                    else cout << C_PEACH << "Please enter a number :)" << C_RESET << endl;
                 }
 
                 int totalSquares = rows * cols;
                 invalid = true;
                 while (invalid) {
-                    cout << "Enter the number of holes you want in the grid (1 TO " << totalSquares - 1 << "): " << endl;
+                    cout << C_SKY << "Enter the number of holes you want in the grid (1 TO " << totalSquares - 1 << "): " << C_RESET << endl;
                     if (readInt(&holes)) {
                         if (holes >= 1 && holes <= totalSquares - 1) invalid = false;
                         else {
-                            cout << "Invalid number of holes :( " << endl;
-                            cout << "Try Again :) " << endl;
+                            cout << C_PEACH << "Invalid number of holes :( " << endl;
+                            cout << "Try Again :) " << C_RESET << endl;
                         }
                     }
-                    else cout << "Please enter a number :)" << endl;
+                    else cout << C_PEACH << "Please enter a number :)" << C_RESET << endl;
                 }
             }
 
@@ -175,11 +181,11 @@ int main() {
         else {
             // test mode
             if (!loadTestBoard("test_board.txt", &solutionBoard, &rows, &cols, &holes)) {
-                cout << "Error: Could not open or read test_board.txt  :(" << endl;
+                cout << C_PEACH << "Error: Could not open or read test_board.txt  :(" << C_RESET << endl;
                 continue;
             }
             calculateClues(solutionBoard, rows, cols);
-            cout << "Loaded test_board.txt successfully!! (" << rows << "x" << cols << " with " << holes << " holes)" << endl;
+            cout << C_MINT << "Loaded test_board.txt successfully!! (" << rows << "x" << cols << " with " << holes << " holes)" << C_RESET << endl;
         }
 
         // Create the visible player board filled with .
@@ -197,15 +203,18 @@ int main() {
         while (!gameOver) {
             drawScreen(playerBoard, rows, cols, holes, flags, moves);
 
-            cout << "Commands: r (reveal), f (flag), h (hint), q (quit)" << endl;
-            cout << "Enter command: ";
+            cout << C_LAV << "Commands: " << C_MINT << "r (reveal)" << C_LAV << ", "
+                << C_PINK << "f (flag)" << C_LAV << ", "
+                << C_YELLOW << "h (hint)" << C_LAV << ", "
+                << C_PEACH << "q (quit)" << C_RESET << endl;
+            cout << C_AQUA << "Enter command: " << C_RESET;
 
             char cmd;
             if (!(cin >> cmd)) {
                 cin.clear();
                 cin.ignore(10000, '\n');
-                cout << "Invalid input :( " << endl;
-                cout << "Try Again :) " << endl;
+                cout << C_PEACH << "Invalid input :( " << endl;
+                cout << "Try Again :) " << C_RESET << endl;
                 continue;
             }
 
@@ -216,16 +225,16 @@ int main() {
             }
             else if (cmd == 'q') {
                 int elapsedSeconds = static_cast<int>(difftime(time(0), startTime));
-                cout << "Returning to main menu! Total hops: " << moves
-                    << " | Time taken: " << elapsedSeconds << " seconds :)" << endl;
+                cout << C_PINK << "Returning to main menu! Total hops: " << moves
+                    << " | Time taken: " << elapsedSeconds << " seconds :)" << C_RESET << endl;
                 break;
             }
             else if (cmd == 'r' || cmd == 'f') {
                 int rInput, cInput;
-                cout << "Enter row and column number: " << endl;
+                cout << C_SKY << "Enter row and column number: " << C_RESET << endl;
                 if (!readInt(&rInput) || !readInt(&cInput)) {
-                    cout << "Invalid coordinates :( " << endl;
-                    cout << "Try Again :) " << endl;
+                    cout << C_PEACH << "Invalid coordinates :( " << endl;
+                    cout << "Try Again :) " << C_RESET << endl;
                     continue;
                 }
 
@@ -235,8 +244,8 @@ int main() {
 
                 // Validate coordinates are inside the grid
                 if (r < 0 || r >= rows || c < 0 || c >= cols) {
-                    cout << "Out of bounds :( " << endl;
-                    cout << "Row must be 1 to " << rows << " and Col must be 1 to " << cols << " :)" << endl;
+                    cout << C_PEACH << "Out of bounds :( " << endl;
+                    cout << "Row must be 1 to " << rows << " and Col must be 1 to " << cols << " :)" << C_RESET << endl;
                     continue;
                 }
 
@@ -252,18 +261,18 @@ int main() {
                         moves++;
                     }
                     else {
-                        cout << "Cannot place a warning sign on an already uncovered square! :(" << endl;
-                        cout << "Try Again :) " << endl;
+                        cout << C_PEACH << "Cannot place a warning sign on an already uncovered square! :(" << endl;
+                        cout << "Try Again :) " << C_RESET << endl;
                     }
                 }
                 else if (cmd == 'r') {
                     // Block uncovering a square with a flag
                     if (playerBoard[r][c] == '!') {
-                        cout << "That square has a '!' warning sign! Remove it first before uncovering :)" << endl;
+                        cout << C_PINK << "That square has a '!' warning sign! Remove it first before uncovering :)" << C_RESET << endl;
                         continue;
                     }
                     if (playerBoard[r][c] != '.') {
-                        cout << "That square is already uncovered! :)" << endl;
+                        cout << C_YELLOW << "That square is already uncovered! :)" << C_RESET << endl;
                         continue;
                     }
 
@@ -283,10 +292,10 @@ int main() {
                         int elapsedSeconds = static_cast<int>(difftime(time(0), startTime));
 
                         drawScreen(playerBoard, rows, cols, holes, flags, moves);
-                        cout << "BOOM! You hit a hole :( at (" << rInput << ", " << cInput << ")! Game Over!" << endl;
-                        cout << "Total Hops (Moves): " << moves << " | Time Taken: " << elapsedSeconds << " seconds" << endl;
+                        cout << C_PEACH << "BOOM! You hit a hole :( at (" << rInput << ", " << cInput << ")! Game Over!" << endl;
+                        cout << "Total Hops (Moves): " << moves << " | Time Taken: " << elapsedSeconds << " seconds" << C_RESET << endl;
 
-                        // Day 8: Record loss in stats.txt (if Normal Mode)
+                        // Record loss in stats.txt (if Normal Mode)
                         if (diffIndex != -1) {
                             recordGameResult(diffIndex, false, elapsedSeconds);
                         }
@@ -301,10 +310,10 @@ int main() {
                             int elapsedSeconds = static_cast<int>(difftime(time(0), startTime));
 
                             drawScreen(playerBoard, rows, cols, holes, flags, moves);
-                            cout << "CONGRATULATIONS! Your bunny found all the safe carrots! YOU WIN! :)" << endl;
-                            cout << "Total Hops (Moves): " << moves << " | Time Taken: " << elapsedSeconds << " seconds" << endl;
+                            cout << C_MINT << "CONGRATULATIONS! Your bunny found all the safe carrots! YOU WIN! :)" << endl;
+                            cout << "Total Hops (Moves): " << moves << " | Time Taken: " << elapsedSeconds << " seconds" << C_RESET << endl;
 
-                            // Day 8: Record win and check best time in stats.txt (if Normal Mode)
+                            // Record win and check best time in stats.txt (if Normal Mode)
                             if (diffIndex != -1) {
                                 recordGameResult(diffIndex, true, elapsedSeconds);
                             }
@@ -315,8 +324,8 @@ int main() {
             }
             else {
                 cin.ignore(10000, '\n'); // remove bad input from buffer
-                cout << "Invalid command :( " << endl;
-                cout << "Use 'r row col', 'f row col', 'h', or 'q' :)" << endl;
+                cout << C_PEACH << "Invalid command :( " << endl;
+                cout << "Use 'r row col', 'f row col', 'h', or 'q' :)" << C_RESET << endl;
             }
         }
 
@@ -437,52 +446,58 @@ bool loadTestBoard(const char* filename, char*** solution, int* rows, int* cols,
     return true;
 }
 
+// Print pastel Bunny Garden header banner
+void printBanner() {
+    cout << endl;
+    cout << C_LAV << "========================================" << C_RESET << endl;
+    cout << C_PINK << "           (\\___/)                        " << C_RESET << endl;
+    cout << C_PINK << "           (='.'=)   " << C_LAV << "BUNNY GARDEN" << C_RESET << endl;
+    cout << C_PINK << "           (\")_(\")                      " << C_RESET << endl;
+    cout << C_LAV << "========================================" << C_RESET << endl;
+}
+
 // Print each board symbol in its own pastel ANSI color
 void printPastelCell(char cell) {
-    const char* RESET = "\033[0m";
-    const char* color = RESET;
+    const char* color = C_RESET;
 
     switch (cell) {
-    case 'v': color = "\033[38;5;120m"; break; // Mint green (Safe Carrot Patch)
-    case '!': color = "\033[38;5;218m"; break; // Pastel pink (Warning Flag)
-    case 'O': color = "\033[38;5;216m"; break; // Peach (Revealed Bunny Hole)
-    case '1': color = "\033[38;5;153m"; break; // Pastel sky blue
-    case '2': color = "\033[38;5;157m"; break; // Soft pistachio green
-    case '3': color = "\033[38;5;224m"; break; // Blush rose pink
-    case '4': color = "\033[38;5;183m"; break; // Pastel lavender
-    case '5': color = "\033[38;5;223m"; break; // Warm apricot / peach
-    case '6': color = "\033[38;5;159m"; break; // Pastel aqua
-    case '7': color = "\033[38;5;229m"; break; // Buttercream pastel yellow
-    case '8': color = "\033[38;5;189m"; break; // Lilac mist
-    default:  color = "\033[38;5;250m"; break; // Soft light gray for '.' grass
+    case 'v': color = C_MINT;            break; // Mint green (Safe Carrot Patch)
+    case '!': color = C_PINK;            break; // Pastel pink (Warning Flag)
+    case 'O': color = C_PEACH;           break; // Peach (Revealed Bunny Hole)
+    case '1': color = C_SKY;             break; // Pastel sky blue
+    case '2': color = "\033[38;5;157m";  break; // Soft pistachio green
+    case '3': color = "\033[38;5;224m";  break; // Blush rose pink
+    case '4': color = C_LAV;             break; // Pastel lavender
+    case '5': color = "\033[38;5;223m";  break; // Warm apricot / peach
+    case '6': color = C_AQUA;            break; // Pastel aqua
+    case '7': color = C_YELLOW;          break; // Buttercream pastel yellow
+    case '8': color = "\033[38;5;189m";  break; // Lilac mist
+    default:  color = "\033[38;5;250m";  break; // Soft light gray for '.' grass
     }
 
-    cout << " " << color << cell << RESET << " ";
+    cout << " " << color << cell << C_RESET << " ";
 }
 
 void drawScreen(char** grid, int rows, int cols, int totalHoles, int flags, int moves) {
-    cout << endl;
-    cout << "========================================" << endl;
-    cout << "           (\\___/)                        " << endl;
-    cout << "           (='.'=)   BUNNY GARDEN       " << endl;
-    cout << "           (\")_(\")                      " << endl;
-    cout << "========================================" << endl;
-    cout << "Holes Left: " << (totalHoles - flags) << "   |   Moves: " << moves << endl << endl;
+    printBanner();
+    cout << C_PEACH << "Holes Left: " << (totalHoles - flags)
+        << C_LAV << "   |   "
+        << C_SKY << "Moves: " << moves << C_RESET << endl << endl;
 
     // Column headers
     cout << "    ";
     for (int j = 0; j < cols; j++) {
-        cout << setw(2) << j + 1 << " ";
+        cout << C_AQUA << setw(2) << j + 1 << " " << C_RESET;
     }
-    cout << endl << "   +";
+    cout << endl << C_LAV << "   +";
     for (int j = 0; j < cols; j++) {
         cout << "---";
     }
-    cout << endl;
+    cout << C_RESET << endl;
 
     // Rows with row numbers
     for (int i = 0; i < rows; i++) {
-        cout << setw(2) << i + 1 << " |";
+        cout << C_AQUA << setw(2) << i + 1 << C_LAV << " |" << C_RESET;
         for (int j = 0; j < cols; j++) {
             printPastelCell(grid[i][j]);
         }
@@ -616,22 +631,22 @@ void giveHint(char** playerBoard, int rows, int cols) {
 
             // All holes around this clue are already flagged -> remaining hidden neighbor is SAFE
             if (flagCount == clueNum && hiddenCount > 0) {
-                cout << endl << "BUNNY HINT: Square (" << (targetR + 1) << ", " << (targetC + 1) << ") is SAFE to uncover!" << endl;
-                cout << "Reason: Clue '" << clueNum << "' at (" << (r + 1) << ", " << (c + 1) << ") already has all " << flagCount << " hole(s) flagged around it." << endl;
+                cout << endl << C_MINT << "BUNNY HINT: Square (" << (targetR + 1) << ", " << (targetC + 1) << ") is SAFE to uncover!" << endl;
+                cout << "Reason: Clue '" << clueNum << "' at (" << (r + 1) << ", " << (c + 1) << ") already has all " << flagCount << " hole(s) flagged around it." << C_RESET << endl;
                 return;
             }
 
             // Remaining hidden neighbors equal remaining holes needed -> hidden neighbor is a HOLE
             int remainingHoles = clueNum - flagCount;
             if (remainingHoles > 0 && hiddenCount == remainingHoles) {
-                cout << endl << "BUNNY HINT: Square (" << (targetR + 1) << ", " << (targetC + 1) << ") is a HOLE (flag it)!" << endl;
-                cout << "Reason: Clue '" << clueNum << "' at (" << (r + 1) << ", " << (c + 1) << ") still needs " << remainingHoles << " hole(s) and only has " << hiddenCount << " hidden neighbor(s) left." << endl;
+                cout << endl << C_PINK << "BUNNY HINT: Square (" << (targetR + 1) << ", " << (targetC + 1) << ") is a HOLE (flag it)!" << endl;
+                cout << "Reason: Clue '" << clueNum << "' at (" << (r + 1) << ", " << (c + 1) << ") still needs " << remainingHoles << " hole(s) and only has " << hiddenCount << " hidden neighbor(s) left." << C_RESET << endl;
                 return;
             }
         }
     }
 
-    cout << endl << "BUNNY HINT: No guaranteed logical move found right now—try uncovering a new spot! :)" << endl;
+    cout << endl << C_YELLOW << "BUNNY HINT: No guaranteed logical move found right now—try uncovering a new spot! :)" << C_RESET << endl;
 }
 
 // Load stats for Easy (0), Medium (1), Hard (2), Custom (3) from stats.txt
@@ -658,7 +673,7 @@ void loadStats(int played[4], int won[4], int bestTime[4]) {
 void saveStats(const int played[4], const int won[4], const int bestTime[4]) {
     ofstream writer("stats.txt");
     if (!writer.is_open()) {
-        cout << "Warning: Could not save to stats.txt :(" << endl;
+        cout << C_PEACH << "Warning: Could not save to stats.txt :(" << C_RESET << endl;
         return;
     }
 
@@ -690,23 +705,24 @@ void viewStats() {
     loadStats(played, won, bestTime);
 
     const char* diffNames[4] = { "Easy (9x9)", "Medium (16x16)", "Hard (16x30)", "Custom" };
+    const char* rowColors[4] = { C_MINT, C_SKY, C_PINK, C_YELLOW };
 
     cout << endl;
-    cout << "========================================================" << endl;
-    cout << "               BUNNY GARDEN - STATISTICS                " << endl;
-    cout << "========================================================" << endl;
-    cout << left << setw(18) << "Difficulty" << setw(14) << "Played" << setw(12) << "Won" << "Best Time" << endl;
-    cout << "--------------------------------------------------------" << endl;
+    cout << C_LAV << "========================================================" << endl;
+    cout << C_PINK << "               BUNNY GARDEN - STATISTICS                " << endl;
+    cout << C_LAV << "========================================================" << endl;
+    cout << C_AQUA << left << setw(18) << "Difficulty" << setw(14) << "Played" << setw(12) << "Won" << "Best Time" << endl;
+    cout << C_LAV << "--------------------------------------------------------" << C_RESET << endl;
 
     for (int i = 0; i < 4; i++) {
-        cout << left << setw(18) << diffNames[i] << setw(14) << played[i] << setw(12) << won[i];
+        cout << rowColors[i] << left << setw(18) << diffNames[i] << setw(14) << played[i] << setw(12) << won[i];
 
         if (bestTime[i] == -1) {
-            cout << "N/A" << endl;
+            cout << "N/A" << C_RESET << endl;
         }
         else {
-            cout << bestTime[i] << " sec" << endl;
+            cout << bestTime[i] << " sec" << C_RESET << endl;
         }
     }
-    cout << "========================================================" << endl;
-}
+    cout << C_LAV << "========================================================" << C_RESET << endl;
+} 
